@@ -28,12 +28,3 @@ def test_other_sites_get_no_cors_headers(client, frontend):
     response = client.get("/api/applications/", HTTP_ORIGIN="https://evil.example.com")
     assert "Access-Control-Allow-Origin" not in response
 
-
-@pytest.mark.django_db
-def test_preview_login_answer_is_readable_by_the_frontend(client, frontend, monkeypatch):
-    monkeypatch.setenv("PREVIEW_USER", "reviewer")
-    monkeypatch.setenv("PREVIEW_PASSWORD", "long-test-password")
-    response = client.get("/api/applications/", HTTP_ORIGIN=FRONTEND)
-    assert response.status_code == 401
-    assert "preview_login" in response.json()
-    assert response["Access-Control-Allow-Origin"] == FRONTEND

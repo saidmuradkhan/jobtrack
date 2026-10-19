@@ -90,11 +90,3 @@ def test_unknown_address_is_refused(client, webhook):
 def test_webhook_only_takes_post(client, webhook):
     assert client.get(RECEIVE).status_code == 405
 
-
-@pytest.mark.django_db
-def test_webhook_passes_the_preview_gate(client, user, webhook, monkeypatch):
-    monkeypatch.setenv("PREVIEW_USER", "reviewer")
-    monkeypatch.setenv("PREVIEW_PASSWORD", "letmein")
-    box = Inbox.objects.create(user=user)
-    assert post_email(client, "offer.eml", box.address).status_code == 200
-    assert client.get(URL).status_code == 401

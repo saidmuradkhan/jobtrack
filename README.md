@@ -139,7 +139,7 @@ browser ──► jobtrack frontend ──► jobtrack API ──► az-job-rada
 ```
 
 The browser only talks to the jobtrack API. The API calls the other two services
-server-side and sends `X-Preview-Token`, so the shared secret never reaches the browser.
+server-side.
 
 ## Configuration
 
@@ -151,15 +151,9 @@ server-side and sends `X-Preview-Token`, so the shared secret never reaches the 
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma separated, e.g. `jobs-api.saidmuradkhan.dev` |
 | `RADAR_API_URL` | `https://radar.saidmuradkhan.dev` | az-job-radar base URL |
 | `RATES_API_URL` | `https://rates.saidmuradkhan.dev` | cbar-rates base URL |
-| `PREVIEW_USER`, `PREVIEW_PASSWORD` | — | Preview login. If either is missing, the site is public. |
-| `PREVIEW_SECRET` | — | Signs the preview cookie and is sent as `X-Preview-Token` to the other services (same value everywhere) |
-| `FRONTEND_URL` | — | The frontend's address, e.g. `https://jobs.saidmuradkhan.dev`: allowed by CORS and as a place to return to after the preview login |
-| `PREVIEW_COOKIE_DOMAIN` | — | e.g. `.saidmuradkhan.dev`, so the frontend's requests carry the preview cookie |
+| `FRONTEND_URL` | — | The frontend's address, e.g. `https://jobs.saidmuradkhan.dev`, the only origin CORS allows |
 | `INBOX_ADDRESS` | `jobs@saidmuradkhan.dev` | Mailbox the forwarding addresses are built on (`jobs+<user>-<key>@...`) |
 | `INBOX_WEBHOOK_SECRET` | — | Shared with the email worker. Without it the webhook is off (`503`). |
-
-While the preview login is on, `/health` stays open, the API answers `401` with a
-`preview_login` link and the frontend sends the browser there.
 
 ## Run the backend locally
 
@@ -192,9 +186,8 @@ Sign up, then add applications from the list view or drag cards between
 columns on the board view to change their status.
 For a deployed build, set `VITE_API_URL` to the backend URL.
 
-The Vacancies tab needs az-job-radar: either set `PREVIEW_SECRET` for the backend
-(the live sites are behind the preview login) or point `RADAR_API_URL` and
-`RATES_API_URL` at locally running copies.
+The Vacancies tab uses the live az-job-radar and cbar-rates by default. Point
+`RADAR_API_URL` and `RATES_API_URL` at locally running copies to work offline.
 
 ## Demo data
 
@@ -213,14 +206,12 @@ Two Vercel projects from this repo:
 | Frontend | `frontend` | `jobs.saidmuradkhan.dev` | Vite, `VITE_API_URL=https://jobs-api.saidmuradkhan.dev` |
 
 For the API, add a Neon database under Storage (it sets `DATABASE_URL`) and set
-`DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `FRONTEND_URL`, `PREVIEW_COOKIE_DOMAIN` and the
-preview and inbox variables above. Debug is off on Vercel unless `DJANGO_DEBUG=1`.
+`DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `FRONTEND_URL` and the inbox variables above. Debug is off on Vercel unless `DJANGO_DEBUG=1`.
 
 - **Database:** the `Migrate database` workflow runs `migrate` on Neon whenever migrations change
   (or by hand from the Actions tab). It needs the same `DATABASE_URL` as a GitHub secret and
   skips itself without it.
-- **CORS:** only `FRONTEND_URL` may call the API, with credentials, so the preview cookie set on
-  `.saidmuradkhan.dev` travels with the frontend's requests.
+- **CORS:** only `FRONTEND_URL` may call the API.
 - **Static files:** WhiteNoise serves the admin's CSS and JS straight from the installed apps,
   no `collectstatic` step needed.
 
@@ -247,7 +238,7 @@ jobtrack/
 - [x] Frontend tests (Vitest + Testing Library) in CI
 - [x] Browse az-job-radar vacancies and save one as an application in a click
 - [x] Salaries shown in AZN and USD with official rates from cbar-rates
-- [x] Preview login (signed cookie) until review
+- [x] Preview login during development, removed at launch
 - [x] Email updates: forward job emails, statuses change by themselves
 - [x] PostgreSQL (Neon) through `DATABASE_URL`, SQLite locally
 - [x] Vercel config: serverless Django, CORS, static files, migrations workflow
