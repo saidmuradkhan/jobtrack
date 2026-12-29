@@ -77,6 +77,7 @@ Vacancies tab needs az-job-radar (see [Run the frontend locally](#run-the-fronte
 |---|---|---|
 | GET | `/health` | Liveness check |
 | POST | `/api/auth/register/` | Create an account (`username`, `email`, `password`) |
+| POST | `/api/auth/demo/` | Log in to a new account with sample data, removed after a day |
 | POST | `/api/auth/token/` | Log in, returns `access` + `refresh` JWT |
 | POST | `/api/auth/token/refresh/` | Get a new access token |
 | GET | `/api/auth/me/` | Current user |
