@@ -92,6 +92,10 @@ export async function register(username, email, password) {
   await login(username, password)
 }
 
+export async function startDemo() {
+  saveTokens(await send('/api/auth/demo/', { method: 'POST' }))
+}
+
 export function getMe() {
   return request('/api/auth/me/')
 }

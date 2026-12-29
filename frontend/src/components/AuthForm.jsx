@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { login, register } from '../api.js'
+import { login, register, startDemo } from '../api.js'
 
 export default function AuthForm({ onLoggedIn }) {
   const [mode, setMode] = useState('login')
@@ -29,6 +29,19 @@ export default function AuthForm({ onLoggedIn }) {
     }
   }
 
+  async function handleDemo() {
+    setError('')
+    setBusy(true)
+    try {
+      await startDemo()
+      onLoggedIn()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   function switchMode() {
     setMode(isRegister ? 'login' : 'register')
     setError('')
@@ -38,6 +51,13 @@ export default function AuthForm({ onLoggedIn }) {
     <div className="auth">
       <h1>jobtrack</h1>
       <p className="muted">Track every job application from wishlist to offer.</p>
+
+      <div className="card form demo">
+        <button type="button" className="primary" onClick={handleDemo} disabled={busy}>
+          Try the demo
+        </button>
+        <p className="muted">Sample data, no sign-up. It is deleted after a day.</p>
+      </div>
 
       <form className="card form" onSubmit={handleSubmit}>
         <h2>{isRegister ? 'Create an account' : 'Log in'}</h2>
